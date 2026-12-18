@@ -1797,7 +1797,7 @@ void Game::toggleFog()
 {
 	bool flag = !g_settings->getBool("enable_fog");
 	g_settings->setBool("enable_fog", flag);
-	bool allowed = sky->getFogDistance() < 0 || client->checkPrivilege("debug");
+	bool allowed = sky->getFogDistance() < 0 || client->checkPrivilege("interact");
 	if (!allowed)
 		m_game_ui->showTranslatedStatusText("Fog enabled by game or mod");
 	else if (flag)
@@ -1810,7 +1810,7 @@ void Game::toggleFog()
 void Game::toggleDebug()
 {
 	LocalPlayer *player = client->getEnv().getLocalPlayer();
-	bool has_debug = client->checkPrivilege("debug");
+	bool has_debug = client->checkPrivilege("interact");
 	bool has_basic_debug = has_debug || (player->hud_flags & HUD_FLAG_BASIC_DEBUG);
 
 	// Initial: No debug info
@@ -1893,8 +1893,8 @@ void Game::decreaseViewRange()
 	s16 range_new = range - 10;
 	s16 server_limit = sky->getFogDistance();
 
-	if (range_new <= 20) {
-		range_new = 20;
+	if (range_new <= 0) {
+		range_new = 0;
 		std::wstring msg = server_limit >= 0 && range_new > server_limit ?
 				fwgettext("Viewing changed to %d (the minimum), but limited to %d by game or mod", range_new, server_limit) :
 				fwgettext("Viewing changed to %d (the minimum)", range_new);
@@ -2205,7 +2205,7 @@ void Game::handleClientEvent_PlayerDamage(ClientEvent *event, CameraOrientation 
 	if (!event->player_damage.effect)
 		return;
 
-	// Damage flash and hurt tilt are not used at death
+	/* Damage flash and hurt tilt are not used at death
 	if (client->getHP() > 0) {
 		LocalPlayer *player = client->getEnv().getLocalPlayer();
 
@@ -2222,6 +2222,7 @@ void Game::handleClientEvent_PlayerDamage(ClientEvent *event, CameraOrientation 
 		player->hurt_tilt_strength =
 			rangelim(damage_ratio * 5.0f, 1.0f, 4.0f);
 	}
+			*/
 
 	// Play damage sound
 	client->getEventManager()->put(new SimpleTriggerEvent(MtEvent::PLAYER_DAMAGE));
@@ -3551,13 +3552,13 @@ void Game::updateFrame(ProfilerGraph *graph, RunStats *stats, f32 dtime,
 		drawScene(graph, stats);
 	/*
 		==================== End scene ====================
-	*/
+	
 
 	// Damage flash is drawn in drawScene, but the timing update is done here to
 	// keep dtime out of the drawing code.
 	if (runData.damage_flash > 0.0f) {
 		runData.damage_flash -= 384.0f * dtime;
-	}
+	}*/
 
 	g_profiler->avg("Game::updateFrame(): update frame [ms]", tt_update.stop(true));
 }
@@ -3698,13 +3699,14 @@ void Game::drawScene(ProfilerGraph *graph, RunStats *stats)
 
 	/*
 		Damage flash
-	*/
+	
 	if (this->runData.damage_flash > 0.0f) {
 		video::SColor color(this->runData.damage_flash, 180, 0, 0);
 		this->driver->draw2DRectangle(color,
 					core::rect<s32>(0, 0, screensize.X, screensize.Y),
 					NULL);
 	}
+					*/
 
 	// Must be called immediately before endScene() to capture the rendered frame
 	this->client->takeScreenshotIfRequested();
