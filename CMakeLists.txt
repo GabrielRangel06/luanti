@@ -3,6 +3,8 @@ if(POLICY CMP0177)
     cmake_policy(SET CMP0177 NEW)
 endif()
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # This can be read from ${PROJECT_NAME} after project() is called
 project(luanti)
 set(PROJECT_NAME_CAPITALIZED "Luanti")
@@ -21,17 +23,18 @@ set(VERSION_PATCH 0)
 # Change to false for releases
 set(DEVELOPMENT_BUILD TRUE)
 
-set(VERSION_STRING "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
-if(VERSION_EXTRA)
-	set(VERSION_STRING "${VERSION_STRING}")
-elseif(DEVELOPMENT_BUILD)
-	set(VERSION_STRING "${VERSION_STRING}-dev")
-endif()
 
-if (CMAKE_BUILD_TYPE STREQUAL Debug)
-	# Append "-debug" to version string
-	set(VERSION_STRING "${VERSION_STRING}-debug")
-endif()
+set(VERSION_STRING "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}")
+#if(VERSION_EXTRA)
+#	set(VERSION_STRING "${VERSION_STRING}-${VERSION_EXTRA}")
+#elseif(DEVELOPMENT_BUILD)
+	set(VERSION_STRING "${VERSION_STRING}-dev")
+#endif()
+
+#if (CMAKE_BUILD_TYPE STREQUAL Debug)
+#	# Append "-debug" to version string
+#	set(VERSION_STRING "${VERSION_STRING}-debug")
+# endif()
 
 # Configuration options
 set(BUILD_CLIENT TRUE CACHE BOOL "Build client")
